@@ -1,0 +1,42 @@
+<header class="site-header" data-header>
+  <div class="container header-inner">
+    <%- include('brand', { brandClass: 'brand--header' }) %>
+
+    <button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Buka menu navigasi">
+      <span class="nav-toggle-open"><%- icon('menu') %></span>
+      <span class="nav-toggle-close"><%- icon('x') %></span>
+    </button>
+
+    <nav class="nav-menu" id="primary-nav" aria-label="Navigasi utama">
+      <% if (currentWarga) { %>
+        <a class="nav-link <%= currentPath === '/app' ? 'is-active' : '' %>" href="/app">Halaman Utama</a>
+        <a class="nav-link <%= currentPath === '/laporan/saya' ? 'is-active' : '' %>" href="/laporan/saya">Laporan Saya</a>
+        <a class="nav-link <%= currentPath === '/galeri' ? 'is-active' : '' %>" href="/galeri">Galeri Publik</a>
+        <div class="nav-user">
+          <span class="avatar avatar--sm" aria-hidden="true"><%= initial(currentWarga.nama) %></span>
+          <span class="nav-user-name"><%= currentWarga.nama.split(' ')[0] %></span>
+        </div>
+        <button class="btn btn-ghost btn-sm nav-logout" type="button" data-logout="/api/auth/logout" data-redirect="/">
+          <%- icon('logout', 'icon icon-sm') %> Keluar
+        </button>
+      <% } else if (currentPetugas) { %>
+        <a class="nav-link <%= currentPath === '/petugas/dashboard' ? 'is-active' : '' %>" href="/petugas/dashboard">Dashboard</a>
+        <a class="nav-link <%= currentPath === '/petugas/qr' ? 'is-active' : '' %>" href="/petugas/qr">QR Website</a>
+        <a class="nav-link <%= currentPath === '/galeri' ? 'is-active' : '' %>" href="/galeri">Galeri Publik</a>
+        <div class="nav-user">
+          <span class="avatar avatar--sm avatar--amber" aria-hidden="true"><%= initial(currentPetugas.nama) %></span>
+          <span class="nav-user-name"><%= currentPetugas.nama.split(' ')[0] %></span>
+        </div>
+        <button class="btn btn-ghost btn-sm nav-logout" type="button" data-logout="/api/petugas/logout" data-redirect="/petugas/login">
+          <%- icon('logout', 'icon icon-sm') %> Keluar
+        </button>
+      <% } else { %>
+        <a class="nav-link <%= currentPath === '/galeri' ? 'is-active' : '' %>" href="/galeri">Galeri Publik</a>
+        <a class="nav-link" href="/petugas/login">Portal Petugas</a>
+        <a class="btn btn-primary btn-sm nav-cta" href="/auth">
+          Masuk / Daftar <%- icon('arrow-right', 'icon icon-sm') %>
+        </a>
+      <% } %>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,89 @@
+<%- include('../partials/head', { title, description, bodyClass }) %>
+<%- include('../partials/public-header') %>
+
+<main id="main" class="my-reports-page">
+  <div class="container">
+    <div class="page-heading">
+      <div>
+        <span class="eyebrow eyebrow--soft">Jejak kontribusi</span>
+        <h1>Laporan Saya</h1>
+        <p>Pantau status seluruh laporan yang pernah Anda kirimkan, dari antrean petugas hingga selesai ditangani.</p>
+      </div>
+      <div class="page-heading-actions">
+        <a class="btn btn-outline" href="/app"><%- icon('arrow-left', 'icon icon-sm') %> Halaman Utama</a>
+        <a class="btn btn-primary" href="/galeri"><%- icon('gallery', 'icon icon-sm') %> Galeri Publik</a>
+      </div>
+    </div>
+
+    <div class="summary-strip">
+      <div class="summary-pill"><span class="summary-pill-icon"><%- icon('file-text', 'icon icon-sm') %></span><div><strong><%= summary.total %></strong><small>Total laporan</small></div></div>
+      <div class="summary-pill"><span class="summary-pill-icon summary-pill-icon--amber"><%- icon('clock', 'icon icon-sm') %></span><div><strong><%= summary.aktif %></strong><small>Sedang aktif</small></div></div>
+      <div class="summary-pill"><span class="summary-pill-icon summary-pill-icon--green"><%- icon('check-circle', 'icon icon-sm') %></span><div><strong><%= summary.selesai %></strong><small>Selesai ditangani</small></div></div>
+    </div>
+
+    <% if (reports.length === 0) { %>
+      <div class="empty-state">
+        <span class="empty-icon"><%- icon('clipboard', 'icon') %></span>
+        <h3>Belum ada laporan dari akun ini</h3>
+        <p>Mulai laporkan kerusakan dengan menulis nama fasilitas di formulir laporan, atau dukung laporan warga lain di halaman utama.</p>
+        <a class="btn btn-accent btn-lg" href="/laporan/baru"><%- icon('plus', 'icon icon-sm') %> Buat Laporan Baru</a>
+      </div>
+    <% } else { %>
+      <div class="my-report-list">
+        <% reports.forEach(function (r) { %>
+          <article class="my-report-card">
+            <a class="my-report-thumb" href="<%= uploadUrl(r.Foto_Before) %>" target="_blank" rel="noopener" aria-label="Lihat foto laporan <%= r.ID_Laporan %>">
+              <img src="<%= uploadUrl(r.Foto_Before) %>" alt="Foto kerusakan laporan <%= r.ID_Laporan %>" loading="lazy">
+            </a>
+            <div class="my-report-main">
+              <div class="my-report-top">
+                <span class="report-id"><%= r.ID_Laporan %></span>
+                <span class="status-pill status-<%= r.Status_Laporan.toLowerCase() %>"><span class="status-dot"></span><%= r.Status_Laporan %></span>
+              </div>
+              <h2><%= r.Nama_Fasilitas %></h2>
+              <span class="category-tag category-tag--sm"><%- icon('layers', 'icon icon-xs') %> <%= r.Kategori_Fasilitas %></span>
+              <p class="my-report-desc"><%= r.Deskripsi_Kerusakan %></p>
+              <div class="my-report-meta">
+                <span><%- icon('calendar', 'icon icon-xs') %> <%= formatDateTime(r.Tanggal_Lapor) %></span>
+                <span><%- icon('arrow-up', 'icon icon-xs') %> <%= Number(r.Jumlah_Upvote) %> dukungan</span>
+                <span><%- icon('map-pin', 'icon icon-xs') %> <%= r.Lokasi_Deskripsi %></span>
+              </div>
+
+              <% if (r.Status_Laporan === 'Selesai') { %>
+                <div class="my-report-result">
+                  <div class="my-report-result-copy">
+                    <strong><%- icon('check-circle', 'icon icon-sm') %> Selesai pada <%= formatDateTime(r.Tanggal_Selesai) %></strong>
+                    <p><%= r.Catatan_Perbaikan || 'Perbaikan telah diselesaikan oleh petugas.' %></p>
+                  </div>
+                  <div class="my-report-result-media">
+                    <figure>
+                      <img src="<%= uploadUrl(r.Foto_Before) %>" alt="Foto sebelum perbaikan" loading="lazy">
+                      <figcaption>Before</figcaption>
+                    </figure>
+                    <figure>
+                      <img src="<%= uploadUrl(r.Foto_After) %>" alt="Foto sesudah perbaikan" loading="lazy">
+                      <figcaption class="is-after">After</figcaption>
+                    </figure>
+                  </div>
+                  <a class="btn btn-outline btn-sm" href="/galeri#laporan-<%= r.ID_Laporan %>">Lihat di Galeri Publik <%- icon('arrow-right', 'icon icon-xs') %></a>
+                </div>
+              <% } else if (r.Status_Laporan === 'Ditolak') { %>
+                <div class="rejected-note"><%- icon('info', 'icon icon-sm') %> Laporan ini ditolak oleh petugas dan tidak diproses lebih lanjut.</div>
+              <% } else { %>
+                <div class="progress-note">
+                  <%- icon(r.Status_Laporan === 'Diproses' ? 'wrench' : 'clock', 'icon icon-sm') %>
+                  <%= r.Status_Laporan === 'Diproses' ? 'Petugas sedang menangani laporan ini di lapangan.' : 'Laporan menunggu tinjauan petugas. Dukungan warga meningkatkan prioritas.' %>
+                </div>
+              <% } %>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+</main>
+
+<%- include('../partials/site-footer') %>
+<%- include('../partials/scripts') %>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <%- include('brand', { brandClass: 'brand--light', brandHref: currentWarga ? '/app' : (currentPetugas ? '/petugas/dashboard' : '/') }) %>
+      <p>Sistem Informasi Pelaporan dan Pemantauan Fasilitas Publik Rusak Berbasis Web untuk tingkat kecamatan. Transparan, partisipatif, dan mudah diakses.</p>
+      <span class="footer-region"><%- icon('map-pin', 'icon icon-sm') %> <%= geofence.kecamatanName %>, <%= geofence.kotaName %></span>
+    </div>
+    <div class="footer-col">
+      <h3>Layanan</h3>
+      <ul>
+        <% if (currentPetugas) { %>
+          <li><a href="/petugas/dashboard">Dashboard Petugas</a></li>
+          <li><a href="/petugas/qr">QR Akses Website</a></li>
+        <% } else { %>
+          <li><a href="/auth">Masuk / Daftar Warga</a></li>
+          <li><a href="/petugas/login">Portal Petugas</a></li>
+        <% } %>
+        <li><a href="/galeri">Galeri Transparansi Publik</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h3>Alur Pelaporan</h3>
+      <ul class="footer-steps">
+        <li><span>1</span> Buka website lewat QR &amp; masuk</li>
+        <li><span>2</span> Lapor baru atau upvote laporan</li>
+        <li><span>3</span> Petugas menindaklanjuti</li>
+        <li><span>4</span> Pantau hasil di galeri publik</li>
+      </ul>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <p>&copy; <%= currentYear %> LaporFasum. Dikelola oleh pemerintah kecamatan.</p>
+    <p class="footer-note">Lokasi Anda hanya digunakan untuk validasi radius laporan.</p>
+  </div>
+</footer>

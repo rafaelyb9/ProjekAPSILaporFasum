@@ -1,0 +1,149 @@
+<%- include('partials/head', { title, description, bodyClass }) %>
+<%- include('partials/public-header') %>
+
+<main id="main" class="auth-main">
+  <div class="container">
+    <div class="auth-shell">
+      <aside class="auth-aside">
+        <div class="auth-aside-deco auth-aside-deco--one" aria-hidden="true"></div>
+        <div class="auth-aside-deco auth-aside-deco--two" aria-hidden="true"></div>
+        <div class="auth-aside-content">
+          <span class="eyebrow eyebrow--on-dark">Ruang warga</span>
+          <h1>Satu laporan,<br>perubahan nyata.</h1>
+          <p>Masuk atau buat akun untuk melaporkan fasilitas publik rusak di sekitar Anda dan mendukung laporan warga lain.</p>
+
+          <ul class="auth-benefits">
+            <li><span><%- icon('clipboard', 'icon icon-sm') %></span> Lapor lewat formulir: tulis nama fasilitas, tanpa scan ulang</li>
+            <li><span><%- icon('navigation', 'icon icon-sm') %></span> Validasi radius lokasi otomatis dengan GPS</li>
+            <li><span><%- icon('mail', 'icon icon-sm') %></span> Kabar terbaru dikirim ke email Anda</li>
+            <li><span><%- icon('gallery', 'icon icon-sm') %></span> Hasil perbaikan terbuka untuk publik</li>
+          </ul>
+        </div>
+      </aside>
+
+      <section class="auth-panel" aria-label="Form masuk dan daftar">
+        <div class="auth-panel-head">
+          <span class="auth-kicker">Akun Masyarakat</span>
+          <h2 id="auth-title">Selamat datang kembali</h2>
+          <p id="auth-subtitle">Masuk untuk melanjutkan ke halaman utama LaporFasum.</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Pilih masuk atau daftar">
+          <button class="auth-tab is-active" type="button" role="tab" id="tab-login" aria-selected="true" aria-controls="panel-login" data-auth-tab="login">Masuk</button>
+          <button class="auth-tab" type="button" role="tab" id="tab-register" aria-selected="false" aria-controls="panel-register" data-auth-tab="register">Daftar Akun</button>
+        </div>
+
+        <!-- LOGIN -->
+        <form class="auth-form" id="panel-login" role="tabpanel" aria-labelledby="tab-login"
+              data-auth-form data-mode="login" data-endpoint="/api/auth/login" novalidate>
+          <div class="form-alert" data-form-alert role="alert" hidden></div>
+
+          <div class="field">
+            <label for="login-email">Email</label>
+            <div class="input-with-icon">
+              <%- icon('mail', 'icon input-icon') %>
+              <input class="input" id="login-email" name="email" type="email" inputmode="email" autocomplete="email"
+                     placeholder="nama@email.com" maxlength="100" data-required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="login-password">Kata Sandi</label>
+            <div class="input-with-icon input-with-action">
+              <%- icon('lock', 'icon input-icon') %>
+              <input class="input" id="login-password" name="password" type="password" autocomplete="current-password"
+                     placeholder="Masukkan kata sandi" maxlength="72" data-required>
+              <button class="password-toggle" type="button" data-toggle-password data-target="login-password" aria-label="Tampilkan kata sandi" aria-pressed="false">
+                <span class="pw-show"><%- icon('eye', 'icon icon-sm') %></span>
+                <span class="pw-hide"><%- icon('eye-off', 'icon icon-sm') %></span>
+              </button>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-lg btn-block" type="submit" data-submit>
+            <span data-submit-label>Masuk ke Halaman Utama</span>
+            <%- icon('arrow-right', 'icon icon-sm') %>
+          </button>
+
+          <p class="auth-switch">Belum punya akun? <button class="link-btn" type="button" data-auth-tab="register">Daftar sekarang</button></p>
+        </form>
+
+        <!-- REGISTER -->
+        <form class="auth-form" id="panel-register" role="tabpanel" aria-labelledby="tab-register" hidden
+              data-auth-form data-mode="register" data-endpoint="/api/auth/register" novalidate>
+          <div class="form-alert" data-form-alert role="alert" hidden></div>
+
+          <div class="field">
+            <label for="register-nama">Nama Lengkap</label>
+            <div class="input-with-icon">
+              <%- icon('user', 'icon input-icon') %>
+              <input class="input" id="register-nama" name="nama" type="text" autocomplete="name"
+                     placeholder="Contoh: Andi Pratama" maxlength="100" data-required>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="register-email">Email</label>
+              <div class="input-with-icon">
+                <%- icon('mail', 'icon input-icon') %>
+                <input class="input" id="register-email" name="email" type="email" inputmode="email" autocomplete="email"
+                       placeholder="nama@email.com" maxlength="100" data-required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="register-hp">Nomor HP</label>
+              <div class="input-with-icon">
+                <%- icon('phone', 'icon input-icon') %>
+                <input class="input" id="register-hp" name="no_hp" type="tel" inputmode="tel" autocomplete="tel"
+                       placeholder="0812xxxxxxx" maxlength="15" data-required>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="register-password">Kata Sandi</label>
+            <div class="input-with-icon input-with-action">
+              <%- icon('lock', 'icon input-icon') %>
+              <input class="input" id="register-password" name="password" type="password" autocomplete="new-password"
+                     placeholder="Minimal 6 karakter" maxlength="72" data-required>
+              <button class="password-toggle" type="button" data-toggle-password data-target="register-password" aria-label="Tampilkan kata sandi" aria-pressed="false">
+                <span class="pw-show"><%- icon('eye', 'icon icon-sm') %></span>
+                <span class="pw-hide"><%- icon('eye-off', 'icon icon-sm') %></span>
+              </button>
+            </div>
+            <small class="field-hint">Gunakan kombinasi huruf dan angka. Tanpa NIK, cukup data diri dasar.</small>
+          </div>
+
+          <button class="btn btn-primary btn-lg btn-block" type="submit" data-submit>
+            <span data-submit-label>Daftar &amp; Lanjutkan</span>
+            <%- icon('arrow-right', 'icon icon-sm') %>
+          </button>
+
+          <p class="auth-switch">Sudah punya akun? <button class="link-btn" type="button" data-auth-tab="login">Masuk di sini</button></p>
+        </form>
+
+        <div class="locked-note locked-note--muted">
+          <%- icon('info', 'icon icon-sm') %>
+          <span>Setelah masuk, Anda langsung diarahkan ke halaman utama untuk memantau laporan, mendukung, atau membuat laporan baru.</span>
+        </div>
+
+        <% if (showDemoCredentials) { %>
+          <div class="demo-account">
+            <span class="demo-account-title">Akun demo warga</span>
+            <code><%= demo.warga.email %></code>
+            <span class="demo-sep">/</span>
+            <code><%= demo.warga.password %></code>
+          </div>
+        <% } %>
+
+        <p class="auth-officer-link">Anda petugas kecamatan? <a href="/petugas/login">Masuk lewat Portal Petugas <%- icon('arrow-right', 'icon icon-xs') %></a></p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<%- include('partials/scripts') %>
+<script src="/js/auth.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<%- include('../partials/head', { title, description, bodyClass }) %>
+
+<div class="dashboard-shell">
+  <%- include('_sidebar') %>
+
+  <div class="dashboard-main">
+    <main id="main" class="dash-content">
+      <nav class="breadcrumb breadcrumb--dash" aria-label="Breadcrumb">
+        <a href="/petugas/dashboard"><%- icon('arrow-left', 'icon icon-sm') %> Dashboard</a>
+        <span>/</span>
+        <span aria-current="page"><%= report.ID_Laporan %></span>
+      </nav>
+
+      <div class="dash-header dash-header--detail">
+        <div>
+          <span class="eyebrow eyebrow--soft">Tindak lanjut laporan</span>
+          <h1><%= report.ID_Laporan %></h1>
+          <p><%= report.Nama_Fasilitas %> &middot; <%= report.Kategori_Fasilitas %></p>
+        </div>
+        <div class="dash-header-side">
+          <span class="status-pill status-pill--lg status-<%= report.Status_Laporan.toLowerCase() %>"><span class="status-dot"></span><%= report.Status_Laporan %></span>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <!-- KOLOM KIRI: INFORMASI LAPORAN -->
+        <div class="detail-main">
+          <section class="card detail-card" aria-labelledby="report-desc-title">
+            <div class="detail-card-head">
+              <div>
+                <span class="report-id"><%= report.ID_Laporan %></span>
+                <h2 id="report-desc-title">Laporan Kerusakan</h2>
+              </div>
+              <span class="upvote-pill upvote-pill--lg"><%- icon('arrow-up', 'icon icon-sm') %> <%= Number(report.Jumlah_Upvote) %> upvote</span>
+            </div>
+
+            <p class="detail-description"><%= report.Deskripsi_Kerusakan %></p>
+
+            <figure class="detail-photo">
+              <a href="<%= uploadUrl(report.Foto_Before) %>" target="_blank" rel="noopener" aria-label="Buka foto Before ukuran penuh">
+                <img src="<%= uploadUrl(report.Foto_Before) %>" alt="Foto kerusakan Before laporan <%= report.ID_Laporan %>">
+              </a>
+              <figcaption><span class="photo-label photo-label--before">Before</span> Foto kerusakan yang dikirim pelapor</figcaption>
+            </figure>
+
+            <dl class="detail-meta-grid">
+              <div>
+                <dt><%- icon('map-pin', 'icon icon-sm') %> Fasilitas</dt>
+                <dd><strong><%= report.Nama_Fasilitas %></strong><span><%= report.Lokasi_Deskripsi %></span></dd>
+              </div>
+              <div>
+                <dt><%- icon('layers', 'icon icon-sm') %> Kategori</dt>
+                <dd><strong><%= report.Kategori_Fasilitas %></strong><span>Kode Fasilitas: <%= report.Kode_QR %></span></dd>
+              </div>
+              <div>
+                <dt><%- icon('user', 'icon icon-sm') %> Pelapor</dt>
+                <dd><strong><%= report.Nama_Pelapor %></strong><span><%= report.Email_Pelapor %></span><span><%= report.No_HP %></span></dd>
+              </div>
+              <div>
+                <dt><%- icon('calendar', 'icon icon-sm') %> Waktu Lapor</dt>
+                <dd><strong><%= formatDateTime(report.Tanggal_Lapor) %></strong><span>Status saat ini: <%= report.Status_Laporan %></span></dd>
+              </div>
+              <div>
+                <dt><%- icon('navigation', 'icon icon-sm') %> Koordinat GPS Pelapor</dt>
+                <dd><strong><%= Number(report.Latitude).toFixed(6) %>, <%= Number(report.Longitude).toFixed(6) %></strong><span>Tervalidasi di dalam radius layanan</span></dd>
+              </div>
+              <div>
+                <dt><%- icon('trending-up', 'icon icon-sm') %> Dukungan Warga</dt>
+                <dd><strong><%= Number(report.Jumlah_Upvote) %> upvote</strong><span>Menentukan prioritas antrean</span></dd>
+              </div>
+            </dl>
+          </section>
+
+          <% if (report.Status_Laporan === 'Selesai' && report.ID_Penanganan) { %>
+            <section class="card detail-card handling-card" aria-labelledby="handling-title">
+              <div class="detail-card-head">
+                <div>
+                  <span class="eyebrow eyebrow--soft">Hasil pekerjaan</span>
+                  <h2 id="handling-title">Penanganan Selesai</h2>
+                </div>
+                <span class="status-pill status-selesai"><span class="status-dot"></span>Selesai</span>
+              </div>
+
+              <div class="comparison-grid">
+                <figure>
+                  <img src="<%= uploadUrl(report.Foto_Before) %>" alt="Foto Before laporan <%= report.ID_Laporan %>">
+                  <figcaption><span class="photo-label photo-label--before">Before</span></figcaption>
+                </figure>
+                <figure>
+                  <img src="<%= uploadUrl(report.Foto_After) %>" alt="Foto After laporan <%= report.ID_Laporan %>">
+                  <figcaption><span class="photo-label photo-label--after">After</span></figcaption>
+                </figure>
+              </div>
+
+              <div class="repair-note repair-note--detail">
+                <span class="repair-note-icon"><%- icon('wrench', 'icon icon-sm') %></span>
+                <div>
+                  <span class="repair-note-label">Catatan Perbaikan</span>
+                  <p><%= report.Catatan_Perbaikan %></p>
+                </div>
+              </div>
+
+              <div class="handling-meta">
+                <div><small>Petugas</small><strong><%= report.Nama_Petugas %> (<%= report.ID_Petugas_Penanganan %>)</strong></div>
+                <div><small>Tanggal Selesai</small><strong><%= formatDateTime(report.Tanggal_Selesai) %></strong></div>
+                <div><small>ID Penanganan</small><strong>#<%= report.ID_Penanganan %></strong></div>
+              </div>
+
+              <a class="btn btn-outline" href="/galeri#laporan-<%= report.ID_Laporan %>"><%- icon('gallery', 'icon icon-sm') %> Lihat di Galeri Transparansi Publik</a>
+            </section>
+          <% } %>
+        </div>
+
+        <!-- KOLOM KANAN: PANEL AKSI -->
+        <aside class="detail-side">
+          <section class="card action-card" aria-labelledby="action-title">
+            <span class="eyebrow eyebrow--soft">Panel petugas</span>
+            <h2 id="action-title">
+              <% if (report.Status_Laporan === 'Pending') { %>Tindak Lanjut Laporan
+              <% } else if (report.Status_Laporan === 'Diproses') { %>Selesaikan Penanganan
+              <% } else if (report.Status_Laporan === 'Selesai') { %>Laporan Tuntas
+              <% } else { %>Laporan Ditolak<% } %>
+            </h2>
+
+            <% if (report.Status_Laporan !== 'Ditolak') { %>
+              <ol class="officer-timeline" aria-label="Progres status laporan">
+                <li class="is-done">
+                  <span class="timeline-marker"><%- icon('check', 'icon icon-xs') %></span>
+                  <div><strong>Pending</strong><small>Laporan diterima &amp; masuk antrean</small></div>
+                </li>
+                <li class="<%= report.Status_Laporan === 'Diproses' ? 'is-current' : (report.Status_Laporan === 'Selesai' ? 'is-done' : '') %>">
+                  <span class="timeline-marker"><%= report.Status_Laporan === 'Selesai' ? '✓' : '2' %></span>
+                  <div><strong>Diproses</strong><small>Petugas mulai bekerja di lapangan</small></div>
+                </li>
+                <li class="<%= report.Status_Laporan === 'Selesai' ? 'is-done' : '' %>">
+                  <span class="timeline-marker"><%= report.Status_Laporan === 'Selesai' ? '✓' : '3' %></span>
+                  <div><strong>Selesai</strong><small>Foto After, catatan, email &amp; galeri publik</small></div>
+                </li>
+              </ol>
+            <% } %>
+
+            <div class="action-alert form-alert" data-action-alert role="alert" hidden></div>
+
+            <% if (report.Status_Laporan === 'Pending') { %>
+              <p class="action-desc">Laporan sudah tervalidasi GPS dan siap ditangani. Ubah status menjadi <strong>Diproses</strong> saat Anda mulai bekerja di lapangan.</p>
+              <button class="btn btn-primary btn-lg btn-block" type="button" data-process-btn data-laporan-id="<%= report.ID_Laporan %>">
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <span data-btn-label><%- icon('play', 'icon icon-sm') %> Ubah Status ke Diproses</span>
+              </button>
+
+              <div class="action-divider"><span>atau</span></div>
+              <p class="action-reject-copy">Laporan tidak valid atau berada di luar kewenangan kecamatan?</p>
+              <button class="btn btn-danger-ghost btn-block" type="button" data-reject-btn data-laporan-id="<%= report.ID_Laporan %>">
+                <%- icon('flag', 'icon icon-sm') %> Tolak Laporan
+              </button>
+            <% } else if (report.Status_Laporan === 'Diproses') { %>
+              <p class="action-desc">Unggah <strong>Foto After</strong> dan tulis <strong>Catatan Perbaikan</strong>. Setelah diselesaikan, status menjadi <strong>Selesai</strong>, email notifikasi dikirim ke pelapor, dan laporan tampil di Galeri Publik.</p>
+
+              <form class="complete-form" data-complete-form data-laporan-id="<%= report.ID_Laporan %>" enctype="multipart/form-data" novalidate>
+                <div class="field">
+                  <label for="foto-after">Foto After (Hasil Perbaikan)</label>
+                  <div class="upload-zone upload-zone--compact" data-after-zone>
+                    <input class="sr-only" id="foto-after" name="foto_after" type="file" accept="image/jpeg,image/png,image/webp" data-after-input>
+                    <label for="foto-after" class="upload-empty" data-after-empty>
+                      <span class="upload-icon"><%- icon('camera', 'icon') %></span>
+                      <strong>Unggah foto hasil perbaikan</strong>
+                      <small>JPG, PNG, atau WEBP &middot; Maks. 5 MB</small>
+                      <span class="btn btn-outline btn-sm">Pilih Foto After</span>
+                    </label>
+                    <div class="upload-preview" data-after-preview hidden>
+                      <img src="" alt="Pratinjau foto After" data-after-image>
+                      <div class="upload-preview-info">
+                        <div><strong data-after-filename></strong><small data-after-filesize></small></div>
+                        <button class="btn btn-ghost btn-sm" type="button" data-after-remove><%- icon('refresh', 'icon icon-sm') %> Ganti</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <div class="label-row">
+                    <label for="catatan">Catatan Perbaikan</label>
+                    <span class="char-counter"><span data-catatan-count>0</span>/1000</span>
+                  </div>
+                  <textarea class="input textarea" id="catatan" name="catatan" rows="4" maxlength="1000"
+                            placeholder="Contoh: Lampu LED dan MCB diganti baru, kabel diperbaiki, penerangan kembali normal."
+                            data-catatan-input data-required></textarea>
+                </div>
+
+                <button class="btn btn-primary btn-lg btn-block" type="submit" data-complete-submit>
+                  <span class="btn-spinner" aria-hidden="true"></span>
+                  <span data-btn-label><%- icon('check-circle', 'icon icon-sm') %> Selesaikan Laporan</span>
+                </button>
+                <p class="submit-hint">Tindakan ini mengubah status menjadi Selesai dan tidak dapat dibatalkan.</p>
+              </form>
+            <% } else if (report.Status_Laporan === 'Selesai') { %>
+              <div class="action-success">
+                <span class="action-success-icon"><%- icon('check-circle', 'icon icon') %></span>
+                <strong>Laporan selesai ditangani</strong>
+                <p>Perbandingan foto Before &amp; After sudah dipublikasikan di Galeri Transparansi Publik. Notifikasi penyelesaian dikirim ke <strong><%= report.Email_Pelapor %></strong>.</p>
+                <a class="btn btn-primary btn-block" href="/galeri#laporan-<%= report.ID_Laporan %>"><%- icon('gallery', 'icon icon-sm') %> Buka Galeri Publik</a>
+                <a class="btn btn-ghost btn-block" href="/petugas/dashboard"><%- icon('arrow-left', 'icon icon-sm') %> Kembali ke Antrean</a>
+              </div>
+            <% } else { %>
+              <div class="action-rejected">
+                <span class="action-rejected-icon"><%- icon('flag', 'icon icon') %></span>
+                <strong>Laporan ditolak</strong>
+                <p>Laporan ini tidak diproses lebih lanjut dan tidak tampil di Galeri Publik. Pelapor dapat melihat statusnya pada halaman Laporan Saya.</p>
+                <a class="btn btn-outline btn-block" href="/petugas/dashboard"><%- icon('arrow-left', 'icon icon-sm') %> Kembali ke Antrean</a>
+              </div>
+            <% } %>
+          </section>
+
+          <div class="action-tip">
+            <span><%- icon('shield', 'icon icon-sm') %></span>
+            <p>Setiap perubahan status tercatat di database. Pastikan foto After dan catatan sesuai kondisi sebenarnya sebelum menyelesaikan laporan.</p>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="dash-footer">
+        <span>LaporFasum &middot; Panel Petugas</span>
+        <span>ID Laporan: <%= report.ID_Laporan %></span>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/scripts') %>
+<script src="/js/petugas.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<%- include('../partials/head', { title, description, bodyClass }) %>
+
+<div class="dashboard-shell">
+  <%- include('_sidebar') %>
+
+  <div class="dashboard-main">
+    <main id="main" class="dash-content">
+      <div class="dash-header">
+        <div>
+          <span class="eyebrow eyebrow--soft">Ruang kerja petugas</span>
+          <h1>Dashboard Kecamatan</h1>
+          <p>Pantau laporan warga, prioritaskan berdasarkan dukungan, dan publikasikan hasil penanganan.</p>
+        </div>
+        <div class="dash-header-side">
+          <span class="dash-date"><%- icon('calendar', 'icon icon-sm') %> <%= formatDate(new Date()) %></span>
+          <span class="dash-role-chip"><%- icon('shield', 'icon icon-xs') %> <%= roleLabel(currentPetugas.role) %></span>
+        </div>
+      </div>
+
+      <!-- KARTU STATISTIK -->
+      <section class="stat-grid" aria-label="Ringkasan statistik laporan">
+        <a class="stat-card stat-card--total <%= !filters.status ? 'is-active' : '' %>" href="/petugas/dashboard<%= filters.kategori ? '?kategori=' + encodeURIComponent(filters.kategori) : '' %>">
+          <span class="stat-icon"><%- icon('layers', 'icon') %></span>
+          <div class="stat-copy">
+            <small>Total Laporan</small>
+            <strong><%= formatNumber(stats.total) %></strong>
+            <span>Seluruh status laporan</span>
+          </div>
+          <span class="stat-arrow"><%- icon('arrow-right', 'icon icon-sm') %></span>
+        </a>
+        <a class="stat-card stat-card--pending <%= filters.status === 'Pending' ? 'is-active' : '' %>" href="/petugas/dashboard?status=Pending<%= filters.kategori ? '&kategori=' + encodeURIComponent(filters.kategori) : '' %>">
+          <span class="stat-icon"><%- icon('clock', 'icon') %></span>
+          <div class="stat-copy">
+            <small>Pending</small>
+            <strong><%= formatNumber(stats.pending) %></strong>
+            <span>Menunggu tinjauan petugas</span>
+          </div>
+          <span class="stat-arrow"><%- icon('arrow-right', 'icon icon-sm') %></span>
+        </a>
+        <a class="stat-card stat-card--process <%= filters.status === 'Diproses' ? 'is-active' : '' %>" href="/petugas/dashboard?status=Diproses<%= filters.kategori ? '&kategori=' + encodeURIComponent(filters.kategori) : '' %>">
+          <span class="stat-icon"><%- icon('wrench', 'icon') %></span>
+          <div class="stat-copy">
+            <small>Diproses</small>
+            <strong><%= formatNumber(stats.diproses) %></strong>
+            <span>Sedang dikerjakan di lapangan</span>
+          </div>
+          <span class="stat-arrow"><%- icon('arrow-right', 'icon icon-sm') %></span>
+        </a>
+        <a class="stat-card stat-card--done <%= filters.status === 'Selesai' ? 'is-active' : '' %>" href="/petugas/dashboard?status=Selesai<%= filters.kategori ? '&kategori=' + encodeURIComponent(filters.kategori) : '' %>">
+          <span class="stat-icon"><%- icon('check-circle', 'icon') %></span>
+          <div class="stat-copy">
+            <small>Selesai</small>
+            <strong><%= formatNumber(stats.selesai) %></strong>
+            <span>Tuntas &amp; tampil di galeri</span>
+          </div>
+          <span class="stat-arrow"><%- icon('arrow-right', 'icon icon-sm') %></span>
+        </a>
+      </section>
+
+      <!-- ANTREAN LAPORAN -->
+      <section class="queue-card card" aria-labelledby="queue-title">
+        <div class="queue-head">
+          <div class="queue-head-copy">
+            <span class="eyebrow eyebrow--soft">Antrean laporan</span>
+            <h2 id="queue-title">Daftar Laporan Warga</h2>
+            <p class="queue-sort-note"><%- icon('trending-up', 'icon icon-sm') %> Terurut otomatis berdasarkan <strong>Jumlah_Upvote DESC</strong>.</p>
+          </div>
+
+          <form class="filter-form" method="get" action="/petugas/dashboard" data-filter-form>
+            <div class="filter-field">
+              <label for="filter-kategori">Kategori</label>
+              <select class="select" id="filter-kategori" name="kategori" data-auto-filter>
+                <option value="">Semua kategori</option>
+                <% categories.forEach(function (cat) { %>
+                  <option value="<%= cat %>" <%= filters.kategori === cat ? 'selected' : '' %>><%= cat %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="filter-status">Status</label>
+              <select class="select" id="filter-status" name="status" data-auto-filter>
+                <option value="">Semua status</option>
+                <% ['Pending', 'Diproses', 'Selesai', 'Ditolak'].forEach(function (st) { %>
+                  <option value="<%= st %>" <%= filters.status === st ? 'selected' : '' %>><%= st %></option>
+                <% }); %>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-sm" type="submit"><%- icon('filter', 'icon icon-sm') %> Terapkan</button>
+            <% if (hasFilter) { %>
+              <a class="btn btn-ghost btn-sm" href="/petugas/dashboard">Reset</a>
+            <% } %>
+          </form>
+        </div>
+
+        <% if (reports.length > 0) { %>
+          <div class="queue-result-bar">
+            <span>Menampilkan <strong><%= reports.length %></strong> laporan<%= hasFilter ? ' sesuai filter' : '' %></span>
+            <% if (stats.ditolak > 0 && !filters.status) { %>
+              <span class="queue-rejected-note">Termasuk <%= stats.ditolak %> laporan ditolak</span>
+            <% } %>
+          </div>
+
+          <div class="table-wrap">
+            <table class="queue-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-rank">Prioritas</th>
+                  <th scope="col">Laporan</th>
+                  <th scope="col">Fasilitas</th>
+                  <th scope="col">Pelapor</th>
+                  <th scope="col" class="col-upvote">Upvote</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Tanggal Lapor</th>
+                  <th scope="col" class="col-action">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% reports.forEach(function (r, index) { %>
+                  <tr class="queue-row queue-row--<%= r.Status_Laporan.toLowerCase() %>">
+                    <td class="col-rank">
+                      <span class="rank-badge <%= index < 3 ? 'rank-badge--top' : '' %>"><%= index + 1 %></span>
+                    </td>
+                    <td>
+                      <div class="queue-report-cell">
+                        <a class="report-id report-id--link" href="/petugas/laporan/<%= r.ID_Laporan %>"><%= r.ID_Laporan %></a>
+                        <p><%= r.Deskripsi_Kerusakan %></p>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="queue-facility-cell">
+                        <strong><%= r.Nama_Fasilitas %></strong>
+                        <span><%= r.Kategori_Fasilitas %></span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="queue-reporter-cell">
+                        <span class="avatar avatar--xs" aria-hidden="true"><%= initial(r.Nama_Lengkap) %></span>
+                        <span><%= r.Nama_Lengkap %></span>
+                      </div>
+                    </td>
+                    <td class="col-upvote">
+                      <span class="upvote-pill"><%- icon('arrow-up', 'icon icon-xs') %> <%= Number(r.Jumlah_Upvote) %></span>
+                    </td>
+                    <td>
+                      <span class="status-pill status-<%= r.Status_Laporan.toLowerCase() %>"><span class="status-dot"></span><%= r.Status_Laporan %></span>
+                    </td>
+                    <td>
+                      <div class="queue-date-cell">
+                        <span><%= formatDate(r.Tanggal_Lapor) %></span>
+                        <small><%= formatDateTime(r.Tanggal_Lapor).split(', ')[1] || '' %></small>
+                      </div>
+                    </td>
+                    <td class="col-action">
+                      <% if (r.Status_Laporan === 'Pending') { %>
+                        <a class="btn btn-primary btn-sm" href="/petugas/laporan/<%= r.ID_Laporan %>">Proses <%- icon('arrow-right', 'icon icon-xs') %></a>
+                      <% } else if (r.Status_Laporan === 'Diproses') { %>
+                        <a class="btn btn-accent btn-sm" href="/petugas/laporan/<%= r.ID_Laporan %>">Lanjutkan <%- icon('arrow-right', 'icon icon-xs') %></a>
+                      <% } else { %>
+                        <a class="btn btn-outline btn-sm" href="/petugas/laporan/<%= r.ID_Laporan %>">Lihat <%- icon('arrow-right', 'icon icon-xs') %></a>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-scroll-hint"><%- icon('info', 'icon icon-xs') %> Geser tabel ke samping untuk melihat seluruh kolom.</p>
+        <% } else { %>
+          <div class="empty-state empty-state--table">
+            <span class="empty-icon"><%- icon(hasFilter ? 'filter' : 'inbox', 'icon') %></span>
+            <h3><%= hasFilter ? 'Tidak ada laporan yang cocok dengan filter' : 'Belum ada laporan masuk' %></h3>
+            <p><%= hasFilter ? 'Coba ubah kombinasi kategori dan status, atau reset filter untuk melihat seluruh antrean.' : 'Laporan warga yang dikirim melalui formulir akan otomatis muncul di antrean ini.' %></p>
+            <% if (hasFilter) { %>
+              <a class="btn btn-primary" href="/petugas/dashboard">Reset Filter</a>
+            <% } %>
+          </div>
+        <% } %>
+      </section>
+
+      <footer class="dash-footer">
+        <span>LaporFasum &middot; Panel Petugas</span>
+        <span>Data ditampilkan langsung dari database MySQL (InnoDB).</span>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/scripts') %>
+<script src="/js/petugas.js" defer></script>
+</body>
+</html>

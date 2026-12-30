@@ -1,0 +1,146 @@
+<%- include('../partials/head', { title, description, bodyClass }) %>
+<%- include('../partials/public-header') %>
+
+<main id="main" class="form-page">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/app"><%- icon('arrow-left', 'icon icon-sm') %> Halaman Utama</a>
+      <span>/</span>
+      <span aria-current="page">Buat Laporan Baru</span>
+    </nav>
+
+    <div class="form-page-head">
+      <span class="eyebrow eyebrow--soft">Form pelaporan</span>
+      <h1>Buat Laporan Baru</h1>
+      <p>Tuliskan nama fasilitas publik yang rusak, lalu lengkapi deskripsi dan foto. Pastikan Anda berada di lokasi agar GPS dapat memverifikasi radius layanan.</p>
+    </div>
+
+    <div class="form-layout">
+      <form class="report-form card" data-report-form
+            data-center-lat="<%= geofence.centerLat %>"
+            data-center-lng="<%= geofence.centerLng %>"
+            data-radius="<%= geofence.radiusMeters %>"
+            enctype="multipart/form-data" novalidate>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="nama_fasilitas">Nama Fasilitas Publik</label>
+            <span class="required-tag"><%- icon('info', 'icon icon-xs') %> Wajib diisi</span>
+          </div>
+          <input class="input facility-name-input" id="nama_fasilitas" name="nama_fasilitas" type="text"
+                 maxlength="120" value="<%= selectedFacilityName || '' %>"
+                 placeholder="Contoh: Lampu Penerangan Jalan Simpang Kartasura"
+                 autocomplete="off" data-facility-input data-required required>
+          <small class="field-hint">Tulis sendiri nama fasilitas publik yang rusak, mis. <em>Lampu Penerangan Jalan Simpang Kartasura</em> atau <em>Jembatan Penyeberangan Kertonatan</em>.</small>
+        </div>
+
+        <div class="selected-facility-panel" data-facility-hint>
+          <span class="selected-facility-icon"><%- icon('info', 'icon') %></span>
+          <div>
+            <small>Cara pengisian fasilitas</small>
+            <strong>Ketik nama fasilitas sesuai yang Anda temui di lapangan</strong>
+            <span><%- icon('layers', 'icon icon-xs') %> <span>Nama yang sudah terdaftar akan memakai kategori fasilitas tersebut. Nama yang belum terdaftar tetap diterima dan dicatat sebagai fasilitas baru berkategori <strong>Lainnya</strong>.</span></span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="deskripsi">Deskripsi Kerusakan</label>
+            <span class="char-counter"><span data-desc-count>0</span>/1000</span>
+          </div>
+          <textarea class="input textarea" id="deskripsi" name="deskripsi" rows="5" maxlength="1000"
+                    placeholder="Contoh: Lampu penerangan mati sejak tiga malam terakhir. Kondisi kabel terlihat terkelupas di bagian bawah tiang."
+                    data-desc-input data-required></textarea>
+          <small class="field-hint">Jelaskan jenis kerusakan, sejak kapan terjadi, dan kondisi di sekitarnya.</small>
+        </div>
+
+        <div class="field">
+          <label for="foto-input">Foto Kerusakan (Before)</label>
+          <div class="upload-zone" data-upload-zone>
+            <input class="sr-only" id="foto-input" name="foto" type="file" accept="image/jpeg,image/png,image/webp" data-foto-input>
+            <label for="foto-input" class="upload-empty" data-upload-empty>
+              <span class="upload-icon"><%- icon('camera', 'icon') %></span>
+              <strong>Ambil atau unggah foto kerusakan</strong>
+              <small>JPG, PNG, atau WEBP &middot; Maksimal 5 MB</small>
+              <span class="btn btn-outline btn-sm">Pilih Foto</span>
+            </label>
+            <div class="upload-preview" data-upload-preview hidden>
+              <img src="" alt="Pratinjau foto kerusakan" data-upload-image>
+              <div class="upload-preview-info">
+                <div>
+                  <strong data-upload-filename>foto.jpg</strong>
+                  <small data-upload-filesize></small>
+                </div>
+                <button class="btn btn-ghost btn-sm" type="button" data-upload-remove><%- icon('refresh', 'icon icon-sm') %> Ganti Foto</button>
+              </div>
+            </div>
+          </div>
+          <small class="field-hint">Foto ini akan ditampilkan sebagai foto <strong>Before</strong> pada galeri setelah laporan selesai ditangani.</small>
+        </div>
+
+        <div class="form-alert" data-form-alert role="alert" hidden></div>
+
+        <div class="report-submit-row">
+          <button class="btn btn-primary btn-lg btn-submit" type="submit" data-report-submit disabled>
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span data-report-submit-label>Kirim Laporan</span>
+            <%- icon('send', 'icon icon-sm') %>
+          </button>
+          <p class="submit-hint" data-submit-hint>Tombol aktif setelah lokasi GPS terverifikasi berada di dalam radius layanan.</p>
+        </div>
+
+        <p class="form-terms">Dengan mengirim laporan, Anda menyatakan informasi yang diberikan benar dan dapat diverifikasi petugas di lapangan.</p>
+      </form>
+
+      <aside class="gps-card card" data-gps-card data-state="loading" aria-label="Verifikasi lokasi GPS">
+        <div class="gps-card-head">
+          <div>
+            <span class="gps-kicker"><%- icon('navigation', 'icon icon-xs') %> Verifikasi lokasi</span>
+            <h2>Lokasi GPS Anda</h2>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" data-geo-retry><%- icon('refresh', 'icon icon-sm') %> Baca Ulang</button>
+        </div>
+        <p class="gps-desc">Sistem membaca GPS perangkat secara otomatis dan menghitung jarak ke pusat layanan dengan rumus Haversine.</p>
+
+        <div class="mini-map mini-map--form" data-mini-map
+             data-center-lat="<%= geofence.centerLat %>"
+             data-center-lng="<%= geofence.centerLng %>"
+             data-radius="<%= geofence.radiusMeters %>"
+             data-label="<%= geofence.kecamatanName %>"></div>
+
+        <div class="geo-state" role="status" aria-live="polite">
+          <span class="geo-state-icon">
+            <span class="geo-spinner" aria-hidden="true"></span>
+            <span class="geo-symbol" data-geo-symbol aria-hidden="true">!</span>
+          </span>
+          <div>
+            <strong data-geo-title>Membaca lokasi GPS...</strong>
+            <p data-geo-detail>Izinkan akses lokasi bila browser meminta, lalu tunggu beberapa saat.</p>
+          </div>
+        </div>
+
+        <div class="geo-alert" data-geo-alert role="alert" hidden></div>
+
+        <dl class="geo-facts">
+          <div><dt>Latitude</dt><dd data-geo-lat>—</dd></div>
+          <div><dt>Longitude</dt><dd data-geo-lng>—</dd></div>
+          <div><dt>Jarak dari pusat</dt><dd data-geo-distance>—</dd></div>
+          <div><dt>Radius kecamatan</dt><dd><%= formatNumber(geofence.radiusMeters) %> m</dd></div>
+        </dl>
+
+        <div class="geo-radius-note">
+          <span><%- icon('map-pin', 'icon icon-sm') %></span>
+          <p>Pusat layanan: <strong><%= geofence.kecamatanName %></strong><br><span><%= Number(geofence.centerLat).toFixed(6) %>, <%= Number(geofence.centerLng).toFixed(6) %></span></p>
+        </div>
+
+        <p class="privacy-note"><%- icon('shield', 'icon icon-xs') %> Koordinat Anda hanya digunakan untuk validasi radius laporan dan tidak ditampilkan kepada publik.</p>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/site-footer') %>
+<%- include('../partials/scripts') %>
+<script src="/js/laporan-baru.js" defer></script>
+</body>
+</html>

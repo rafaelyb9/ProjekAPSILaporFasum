@@ -1,0 +1,22 @@
+<%- include('../partials/head', { title, description, bodyClass }) %>
+<%- include('../partials/public-header') %>
+
+<main id="main" class="error-page">
+  <div class="container">
+    <div class="error-card">
+      <span class="error-code">500</span>
+      <span class="error-icon error-icon--warn"><%- icon('alert-triangle', 'icon') %></span>
+      <h1>Ada yang tidak berjalan semestinya</h1>
+      <p><%= message %></p>
+      <div class="error-actions">
+        <a class="btn btn-primary btn-lg" href="<%= backUrl %>"><%- icon('refresh', 'icon icon-sm') %> <%= backLabel %></a>
+        <a class="btn btn-outline btn-lg" href="/">Beranda</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/site-footer') %>
+<%- include('../partials/scripts') %>
+</body>
+</html>

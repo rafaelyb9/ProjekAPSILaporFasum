@@ -1,0 +1,22 @@
+<%- include('../partials/head', { title, description, bodyClass }) %>
+<%- include('../partials/public-header') %>
+
+<main id="main" class="error-page">
+  <div class="container">
+    <div class="error-card">
+      <span class="error-code">404</span>
+      <span class="error-icon"><%- icon('search', 'icon') %></span>
+      <h1>Halaman tidak ditemukan</h1>
+      <p><%= message %></p>
+      <div class="error-actions">
+        <a class="btn btn-primary btn-lg" href="<%= backUrl %>"><%- icon('arrow-left', 'icon icon-sm') %> <%= backLabel %></a>
+        <a class="btn btn-outline btn-lg" href="/galeri">Galeri Publik</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/site-footer') %>
+<%- include('../partials/scripts') %>
+</body>
+</html>

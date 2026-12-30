@@ -1,0 +1,80 @@
+<%- include('../partials/head', { title, description, bodyClass }) %>
+
+<main id="main" class="officer-login-main">
+  <div class="officer-login-bg" aria-hidden="true">
+    <span class="officer-orb officer-orb--one"></span>
+    <span class="officer-orb officer-orb--two"></span>
+    <span class="officer-grid-lines"></span>
+  </div>
+
+  <div class="officer-login-top">
+    <%- include('../partials/brand', { brandClass: 'brand--light', brandHref: '/' }) %>
+    <a class="officer-back-link" href="/"><%- icon('arrow-left', 'icon icon-sm') %> Kembali ke Beranda</a>
+  </div>
+
+  <div class="officer-login-wrap">
+    <div class="officer-login-card">
+      <div class="officer-login-head">
+        <span class="officer-badge"><%- icon('shield', 'icon icon-sm') %> Portal Petugas</span>
+        <h1>Dashboard Kecamatan</h1>
+        <p>Masuk untuk meninjau antrean laporan warga, memperbarui status penanganan, dan mempublikasikan hasil perbaikan.</p>
+      </div>
+
+      <form class="auth-form" data-auth-form data-mode="login" data-endpoint="/api/petugas/login" novalidate>
+        <div class="form-alert" data-form-alert role="alert" hidden></div>
+
+        <div class="field">
+          <label for="officer-email">Email Petugas</label>
+          <div class="input-with-icon">
+            <%- icon('mail', 'icon input-icon') %>
+            <input class="input" id="officer-email" name="email" type="email" inputmode="email" autocomplete="username"
+                   placeholder="nama@laporfasum.id" maxlength="100" data-required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="officer-password">Kata Sandi</label>
+          <div class="input-with-icon input-with-action">
+            <%- icon('lock', 'icon input-icon') %>
+            <input class="input" id="officer-password" name="password" type="password" autocomplete="current-password"
+                   placeholder="Masukkan kata sandi" maxlength="72" data-required>
+            <button class="password-toggle" type="button" data-toggle-password data-target="officer-password" aria-label="Tampilkan kata sandi" aria-pressed="false">
+              <span class="pw-show"><%- icon('eye', 'icon icon-sm') %></span>
+              <span class="pw-hide"><%- icon('eye-off', 'icon icon-sm') %></span>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn btn-accent btn-lg btn-block" type="submit" data-submit>
+          <span data-submit-label>Masuk ke Dashboard</span>
+          <%- icon('arrow-right', 'icon icon-sm') %>
+        </button>
+      </form>
+
+      <% if (showDemoCredentials) { %>
+        <div class="demo-account demo-account--dark">
+          <span class="demo-account-title">Akun demo admin kecamatan</span>
+          <code><%= demo.admin.email %></code>
+          <span class="demo-sep">/</span>
+          <code><%= demo.admin.password %></code>
+        </div>
+      <% } %>
+
+      <div class="officer-login-foot">
+        <span><%- icon('lock', 'icon icon-xs') %> Sesi petugas diamankan dengan Session Management &amp; Bcrypt.</span>
+        <a href="/auth">Bukan petugas? Masuk sebagai warga</a>
+      </div>
+    </div>
+
+    <div class="officer-feature-row" aria-hidden="true">
+      <div class="officer-feature"><%- icon('bar-chart', 'icon icon-sm') %> Antrean prioritas Upvote</div>
+      <div class="officer-feature"><%- icon('wrench', 'icon icon-sm') %> Penanganan lapangan</div>
+      <div class="officer-feature"><%- icon('gallery', 'icon icon-sm') %> Galeri transparansi</div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/scripts') %>
+<script src="/js/auth.js" defer></script>
+</body>
+</html>

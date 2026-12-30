@@ -1,0 +1,95 @@
+<%- include('partials/head', { title, description, bodyClass }) %>
+<%- include('partials/public-header') %>
+
+<main id="main" class="gallery-page">
+  <section class="gallery-hero">
+    <div class="container gallery-hero-inner">
+      <div class="gallery-hero-copy">
+        <span class="eyebrow eyebrow--on-dark">Transparansi publik</span>
+        <h1>Galeri Perbaikan Fasilitas</h1>
+        <p>Bukti nyata kolaborasi warga dan petugas <%= geofence.kecamatanName %>. Geser foto untuk melihat kondisi <strong>Before</strong> dan <strong>After</strong> dari setiap laporan yang telah selesai ditangani.</p>
+      </div>
+      <div class="gallery-hero-stats">
+        <div class="gallery-stat">
+          <strong><%= formatNumber(items.length) %></strong>
+          <span>perbaikan tuntas dipublikasikan</span>
+        </div>
+        <div class="gallery-stat">
+          <strong><%= geofence.kecamatanName.replace('Kecamatan ', '') %></strong>
+          <span>wilayah layanan terpantau</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container gallery-content">
+    <% if (items.length === 0) { %>
+      <div class="empty-state empty-state--gallery">
+        <span class="empty-icon"><%- icon('gallery', 'icon') %></span>
+        <h2>Belum ada perbaikan yang dipublikasikan</h2>
+        <p>Galeri ini akan otomatis terisi begitu petugas menyelesaikan penanganan laporan: foto Before &amp; After, catatan perbaikan, dan nama petugas akan tampil di sini.</p>
+        <div class="empty-actions">
+          <a class="btn btn-primary" href="/"><%- icon('qr', 'icon icon-sm') %> Mulai dari Beranda</a>
+          <a class="btn btn-outline" href="/auth">Masuk sebagai Warga</a>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="gallery-grid">
+        <% items.forEach(function (item) { %>
+          <article class="gallery-card" id="laporan-<%= item.ID_Laporan %>">
+            <div class="compare" data-compare style="--pos: 50%;">
+              <img class="compare-img compare-img--before" src="<%= uploadUrl(item.Foto_Before) %>" alt="Foto sebelum perbaikan: <%= item.Nama_Fasilitas %>" loading="lazy">
+              <img class="compare-img compare-img--after" src="<%= uploadUrl(item.Foto_After) %>" alt="Foto sesudah perbaikan: <%= item.Nama_Fasilitas %>" loading="lazy">
+              <span class="compare-label compare-label--before">Before</span>
+              <span class="compare-label compare-label--after">After</span>
+              <span class="compare-divider" aria-hidden="true"><span class="compare-handle"><%- icon('chevron-right', 'icon icon-xs') %></span></span>
+              <input class="compare-range" type="range" min="0" max="100" value="50" step="1"
+                     data-compare-range aria-label="Geser untuk membandingkan foto sebelum dan sesudah <%= item.Nama_Fasilitas %>">
+            </div>
+
+            <div class="gallery-card-body">
+              <div class="gallery-card-top">
+                <span class="status-pill status-selesai"><span class="status-dot"></span>Selesai</span>
+                <span class="report-id"><%= item.ID_Laporan %></span>
+              </div>
+              <span class="category-tag category-tag--sm"><%- icon('layers', 'icon icon-xs') %> <%= item.Kategori_Fasilitas %></span>
+              <h2><%= item.Nama_Fasilitas %></h2>
+              <p class="gallery-location"><%- icon('map-pin', 'icon icon-sm') %> <%= item.Lokasi_Deskripsi %></p>
+
+              <div class="gallery-desc">
+                <span class="gallery-desc-label">Kerusakan yang dilaporkan</span>
+                <p><%= item.Deskripsi_Kerusakan %></p>
+              </div>
+
+              <blockquote class="repair-note">
+                <span class="repair-note-icon"><%- icon('wrench', 'icon icon-sm') %></span>
+                <div>
+                  <span class="repair-note-label">Catatan Perbaikan</span>
+                  <p><%= item.Catatan_Perbaikan %></p>
+                </div>
+              </blockquote>
+
+              <div class="gallery-meta">
+                <div>
+                  <span class="gallery-meta-icon"><%- icon('user', 'icon icon-sm') %></span>
+                  <div><small>Petugas</small><strong><%= item.Nama_Petugas %></strong></div>
+                </div>
+                <div>
+                  <span class="gallery-meta-icon"><%- icon('calendar', 'icon icon-sm') %></span>
+                  <div><small>Selesai pada</small><strong><%= formatDateTime(item.Tanggal_Selesai) %></strong></div>
+                </div>
+              </div>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+      <p class="gallery-footnote"><%- icon('info', 'icon icon-sm') %> Geser lingkaran pada foto untuk membandingkan kondisi sebelum dan sesudah perbaikan. Data diperbarui otomatis setelah petugas menyelesaikan laporan.</p>
+    <% } %>
+  </div>
+</main>
+
+<%- include('partials/site-footer') %>
+<%- include('partials/scripts') %>
+<script src="/js/galeri.js" defer></script>
+</body>
+</html>

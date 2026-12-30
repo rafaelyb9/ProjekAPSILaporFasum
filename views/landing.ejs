@@ -1,0 +1,239 @@
+<%- include('partials/head', { title, description, bodyClass }) %>
+<%- include('partials/public-header') %>
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> Kanal Pengaduan Fasilitas Publik &middot; <%= geofence.kecamatanName %></span>
+        <h1>Fasilitas publik rusak?<br><span class="text-mark">Laporkan.</span> Kami tindak lanjuti.</h1>
+        <p class="hero-lead">
+          Lampu jalan mati, jembatan rusak, atau drainase tersumbat? Buka LaporFasum lewat QR, masuk, lalu tulis nama fasilitas di formulir laporan dan kirim dari lokasi. Pantau perbaikannya secara terbuka.
+        </p>
+
+        <div class="scan-box entry-box">
+          <div class="scan-box-head">
+            <span class="scan-icon"><%- icon('plus') %></span>
+            <div>
+              <strong>Mulai laporkan kerusakan</strong>
+              <small>Masuk atau daftar akun warga, lalu tulis nama fasilitas yang rusak di formulir laporan. Tidak perlu scan ulang di lokasi.</small>
+            </div>
+          </div>
+
+          <div class="entry-actions">
+            <a class="btn btn-primary btn-lg" href="/auth">Masuk / Daftar Warga <%- icon('arrow-right', 'icon icon-sm') %></a>
+            <a class="btn btn-outline btn-lg" href="/galeri"><%- icon('gallery', 'icon icon-sm') %> Galeri Publik</a>
+          </div>
+
+          <div class="entry-qr">
+            <img src="<%= siteQr.qrDataUrl %>" width="96" height="96" alt="QR code untuk membuka halaman web LaporFasum" data-site-qr>
+            <div>
+              <strong><%- icon('qr', 'icon icon-xs') %> QR Akses Website</strong>
+              <small>Pindai QR ini dari ponsel untuk membuka halaman LaporFasum: <code data-site-url><%= siteQr.url %></code></small>
+            </div>
+          </div>
+        </div>
+
+        <ul class="hero-trust" aria-label="Keunggulan layanan">
+          <li><%- icon('shield', 'icon icon-sm') %> GPS Geofencing kecamatan</li>
+          <li><%- icon('mail', 'icon icon-sm') %> Notifikasi email otomatis</li>
+          <li><%- icon('gallery', 'icon icon-sm') %> Galeri transparansi publik</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-blob"></div>
+        <div class="hero-dots"></div>
+
+        <div class="phone">
+          <span class="phone-notch"></span>
+          <div class="phone-screen">
+            <div class="phone-top">
+              <span class="phone-brand"><span class="phone-brand-mark">L</span> LaporFasum</span>
+              <span class="phone-avatar">A</span>
+            </div>
+            <div class="phone-facility">
+              <span class="phone-kicker">Laporan aktif</span>
+              <strong>Lampu Jalan Simpang Kartasura</strong>
+              <small>Penerangan Jalan &middot; 12 m dari Anda</small>
+            </div>
+            <div class="phone-map">
+              <svg viewBox="0 0 260 150" role="presentation" focusable="false">
+                <rect width="260" height="150" rx="18" fill="#e6f1eb"/>
+                <path d="M-10 40 C50 30 90 70 150 50 S230 20 280 40" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round"/>
+                <path d="M40 -10 C55 40 30 90 60 160" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+                <path d="M205 -10 C180 50 225 95 195 160" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+                <rect x="86" y="82" width="38" height="26" rx="6" fill="#cfe5d8"/>
+                <rect x="208" y="62" width="34" height="30" rx="6" fill="#cfe5d8"/>
+                <circle cx="130" cy="76" r="46" fill="rgba(22,133,106,0.16)" stroke="#16856a" stroke-width="2" stroke-dasharray="6 6"/>
+                <circle cx="130" cy="76" r="12" fill="#16856a" fill-opacity="0.18"/>
+                <circle cx="130" cy="76" r="7.5" fill="#0f5140" stroke="#ffffff" stroke-width="3"/>
+                <circle cx="151" cy="57" r="5" fill="#2563eb" stroke="#ffffff" stroke-width="2.5"/>
+              </svg>
+              <span class="phone-map-label"><span></span> Dalam radius layanan</span>
+            </div>
+            <div class="phone-report">
+              <div class="phone-report-top">
+                <span class="status-pill status-diproses">Diproses</span>
+                <span class="phone-id">LAP-2026-0142</span>
+              </div>
+              <p>Lampu mati sejak tiga malam terakhir dan membuat jalan sangat gelap.</p>
+              <div class="phone-report-foot">
+                <span class="phone-upvote"><%- icon('arrow-up', 'icon icon-xs') %> 24 Dukungan</span>
+                <span class="phone-btn"><%- icon('plus', 'icon icon-xs') %> Lapor Baru</span>
+              </div>
+            </div>
+            <div class="phone-tabbar">
+              <span class="is-active"><%- icon('home', 'icon icon-xs') %></span>
+              <span><%- icon('clipboard', 'icon icon-xs') %></span>
+              <span><%- icon('gallery', 'icon icon-xs') %></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="float-card float-card--one">
+          <span class="float-icon float-icon--green"><%- icon('check', 'icon icon-sm') %></span>
+          <div><strong>Laporan diterima</strong><small>Email konfirmasi terkirim</small></div>
+        </div>
+        <div class="float-card float-card--two">
+          <span class="float-icon float-icon--amber"><%- icon('arrow-up', 'icon icon-sm') %></span>
+          <div><strong>+1 Dukungan</strong><small>Prioritas antrean naik</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="hero-stats" data-reveal>
+        <div class="hero-stat">
+          <strong><%= formatNumber(completedCount) %></strong>
+          <span>perbaikan dipublikasikan di galeri</span>
+        </div>
+        <div class="hero-stat">
+          <strong><%= formatNumber(facilities.length) %></strong>
+          <span>fasilitas publik terdaftar</span>
+        </div>
+        <div class="hero-stat">
+          <strong>3 langkah</strong>
+          <span>mudah: buka, lapor atau dukung, pantau</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARA KERJA -->
+  <section class="section how-section" id="cara-kerja">
+    <div class="container">
+      <div class="section-heading section-heading--center">
+        <span class="eyebrow eyebrow--soft">Alur layanan</span>
+        <h2>Dari laporan warga menjadi fasilitas yang berfungsi kembali</h2>
+        <p>Setiap laporan tercatat, tervalidasi lokasinya, dan ditindaklanjuti dalam satu alur yang transparan.</p>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card">
+          <span class="step-number">01</span>
+          <span class="step-icon"><%- icon('qr') %></span>
+          <h3>Buka LaporFasum &amp; Masuk</h3>
+          <p>Pindai QR akses website atau buka alamat LaporFasum, lalu masuk atau daftar akun warga. QR hanya untuk membuka halaman web.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-number">02</span>
+          <span class="step-icon step-icon--amber"><%- icon('plus') %></span>
+          <h3>Lapor Baru atau Upvote</h3>
+          <p>Kerusakan baru? Tulis nama fasilitas di formulir, isi deskripsi, unggah foto, dan kirim dari lokasi. Kerusakan yang sama? Dukung laporan yang ada dengan Upvote.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-number">03</span>
+          <span class="step-icon step-icon--blue"><%- icon('wrench') %></span>
+          <h3>Petugas Menindaklanjuti</h3>
+          <p>Laporan masuk antrean prioritas berdasarkan dukungan warga. Petugas memperbaiki, mengunggah foto sesudah, dan menulis catatan.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-number">04</span>
+          <span class="step-icon step-icon--rose"><%- icon('gallery') %></span>
+          <h3>Transparan &amp; Terpantau</h3>
+          <p>Status berubah menjadi Selesai, email notifikasi terkirim ke pelapor, dan perbandingan foto Before &amp; After tampil di galeri publik.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FASILITAS -->
+  <section class="section facilities-section" id="fasilitas">
+    <div class="container">
+      <div class="section-heading section-heading--split">
+        <div>
+          <span class="eyebrow eyebrow--soft">Fasilitas terdaftar</span>
+          <h2>Fasilitas publik di wilayah <%= geofence.kecamatanName %></h2>
+        </div>
+        <p>Nama fasilitas yang rusak dapat Anda ketik bebas di formulir laporan. Tombol di bawah mengisi awal nama fasilitas; Anda tetap bisa menggantinya dengan nama lain.</p>
+      </div>
+
+      <% if (facilities.length) { %>
+        <div class="facility-grid">
+          <% facilities.forEach(function (f) { %>
+            <article class="facility-card" data-reveal>
+              <div class="facility-card-body">
+                <span class="category-tag"><%- icon('map', 'icon icon-sm') %> <%= f.Kategori_Fasilitas %></span>
+                <h3><%= f.Nama_Fasilitas %></h3>
+                <p class="facility-location"><%- icon('map-pin', 'icon icon-sm') %> <%= f.Lokasi_Deskripsi %></p>
+                <div class="facility-meta">
+                  <span class="code-chip"><%- icon('map-pin', 'icon icon-xs') %> <%= f.Kode_QR %></span>
+                </div>
+                <a class="btn btn-primary btn-block" href="/laporan/baru?fasilitas=<%= f.ID_Fasilitas %>">
+                  Laporkan Fasilitas Ini <%- icon('arrow-right', 'icon icon-sm') %>
+                </a>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <div class="empty-state empty-state--inline">
+          <span class="empty-icon"><%- icon('map', 'icon') %></span>
+          <h3>Belum ada fasilitas terdaftar</h3>
+          <p>Admin kecamatan dapat menambahkan data fasilitas pada tabel <code>FASILITAS_UMUM</code>.</p>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- CTA TRANSPARANSI -->
+  <section class="section cta-section">
+    <div class="container">
+      <div class="cta-banner" data-reveal>
+        <div class="cta-copy">
+          <span class="eyebrow eyebrow--on-dark">Transparansi publik</span>
+          <h2>Perbaikan yang bisa Anda lihat sendiri.</h2>
+          <p>Kami membuka seluruh hasil penanganan fasilitas: foto sebelum, foto sesudah, catatan perbaikan, hingga nama petugas yang mengerjakan.</p>
+          <a class="btn btn-accent" href="/galeri">Lihat Galeri Publik <%- icon('arrow-right', 'icon icon-sm') %></a>
+        </div>
+        <div class="cta-media" aria-hidden="true">
+          <div class="cta-photo cta-photo--before">
+            <span class="cta-photo-label">Before</span>
+            <div class="cta-photo-art cta-photo-art--before">
+              <span class="cta-lamp"></span>
+              <span class="cta-ground"></span>
+            </div>
+          </div>
+          <div class="cta-photo cta-photo--after">
+            <span class="cta-photo-label cta-photo-label--after">After</span>
+            <div class="cta-photo-art cta-photo-art--after">
+              <span class="cta-lamp cta-lamp--on"></span>
+              <span class="cta-ground"></span>
+              <span class="cta-glow"></span>
+            </div>
+          </div>
+          <div class="cta-floating-badge">
+            <span class="float-icon float-icon--green"><%- icon('check', 'icon icon-sm') %></span>
+            <div><strong><%= formatNumber(completedCount) %></strong><small>perbaikan tuntas</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/site-footer') %>
+<%- include('partials/scripts') %>
+</body>
+</html>

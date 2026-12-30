@@ -1,0 +1,59 @@
+<aside class="sidebar" id="officer-sidebar" data-sidebar aria-label="Navigasi petugas">
+  <div class="sidebar-brand">
+    <%- include('../partials/brand', { brandClass: 'brand--light', brandHref: '/petugas/dashboard' }) %>
+  </div>
+
+  <nav class="side-nav" aria-label="Menu dashboard">
+    <span class="side-nav-label">Menu Utama</span>
+    <a class="side-link <%= activeNav === 'dashboard' ? 'is-active' : '' %>" href="/petugas/dashboard" <%= activeNav === 'dashboard' ? 'aria-current="page"' : '' %>>
+      <%- icon('dashboard', 'icon') %> Dashboard
+      <span class="side-link-dot" aria-hidden="true"></span>
+    </a>
+    <a class="side-link <%= activeNav === 'qr' ? 'is-active' : '' %>" href="/petugas/qr" <%= activeNav === 'qr' ? 'aria-current="page"' : '' %>>
+      <%- icon('qr', 'icon') %> QR Website
+      <span class="side-link-dot" aria-hidden="true"></span>
+    </a>
+
+    <span class="side-nav-label side-nav-label--gap">Akses Publik</span>
+    <a class="side-link" href="/galeri">
+      <%- icon('gallery', 'icon') %> Galeri Transparansi
+      <%- icon('external', 'icon icon-xs side-link-ext') %>
+    </a>
+    <a class="side-link" href="/">
+      <%- icon('home', 'icon') %> Halaman Beranda
+      <%- icon('external', 'icon icon-xs side-link-ext') %>
+    </a>
+  </nav>
+
+  <div class="sidebar-tip">
+    <span class="sidebar-tip-icon"><%- icon('sparkles', 'icon icon-sm') %></span>
+    <div>
+      <strong>Antrean prioritas</strong>
+      <p>Laporan dengan Upvote terbanyak otomatis tampil paling atas.</p>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="side-user">
+      <span class="avatar avatar--amber" aria-hidden="true"><%= initial(currentPetugas.nama) %></span>
+      <div class="side-user-copy">
+        <strong><%= currentPetugas.nama %></strong>
+        <small><%= roleLabel(currentPetugas.role) %></small>
+      </div>
+      <button class="icon-btn icon-btn--dark" type="button" data-logout="/api/petugas/logout" data-redirect="/petugas/login" aria-label="Keluar dari portal petugas" title="Keluar">
+        <%- icon('logout', 'icon icon-sm') %>
+      </button>
+    </div>
+  </div>
+</aside>
+<div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+<header class="mobile-topbar">
+  <button class="icon-btn" type="button" data-sidebar-toggle aria-controls="officer-sidebar" aria-expanded="false" aria-label="Buka menu dashboard">
+    <%- icon('menu', 'icon') %>
+  </button>
+  <%- include('../partials/brand', { brandClass: 'brand--compact', brandHref: '/petugas/dashboard' }) %>
+  <button class="icon-btn" type="button" data-logout="/api/petugas/logout" data-redirect="/petugas/login" aria-label="Keluar">
+    <%- icon('logout', 'icon') %>
+  </button>
+</header>

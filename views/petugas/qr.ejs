@@ -1,0 +1,84 @@
+<%- include('../partials/head', { title, description, bodyClass }) %>
+
+<div class="dashboard-shell">
+  <%- include('_sidebar') %>
+
+  <div class="dashboard-main">
+    <main id="main" class="dash-content">
+      <div class="dash-header">
+        <div>
+          <span class="eyebrow eyebrow--soft">Akses publik</span>
+          <h1>QR Akses Website</h1>
+          <p>Cetak satu QR code ini dan tempelkan di papan informasi fasilitas. Warga yang memindainya langsung membuka halaman web LaporFasum, lalu masuk dan menulis nama fasilitas di formulir laporan.</p>
+        </div>
+        <div class="dash-header-side no-print">
+          <button class="btn btn-primary" type="button" data-print><%- icon('printer', 'icon icon-sm') %> Cetak QR Code</button>
+        </div>
+      </div>
+
+      <div class="qr-info no-print">
+        <span><%- icon('info', 'icon icon-sm') %></span>
+        <p>Pastikan <code>APP_URL</code> pada file <code>.env</code> memakai alamat yang dapat dijangkau ponsel warga (misalnya IP LAN server), lalu cetak ulang bila alamat berubah. QR ini hanya membuka halaman web <code><%= siteQr.url %></code>; nama fasilitas diketik bebas oleh warga di formulir laporan.</p>
+      </div>
+
+      <div class="qr-site-layout">
+        <article class="qr-card qr-site-card">
+          <div class="qr-card-head">
+            <span class="category-tag category-tag--sm"><%- icon('qr', 'icon icon-xs') %> QR Akses Website</span>
+            <span class="code-chip"><%- icon('map-pin', 'icon icon-xs') %> LaporFasum</span>
+          </div>
+          <h2>LaporFasum &middot; <%= geofence.kecamatanName %></h2>
+          <p class="qr-location"><%- icon('map-pin', 'icon icon-sm') %> <%= geofence.kotaName %></p>
+          <div class="qr-image-wrap">
+            <img src="<%= siteQr.qrDataUrl %>" width="280" height="280" alt="QR code untuk membuka halaman web LaporFasum" data-site-qr>
+          </div>
+          <div class="qr-instruction">
+            <strong>Pindai untuk membuka halaman web</strong>
+            <span>Lalu masuk/daftar dan tulis nama fasilitas di formulir laporan.</span>
+          </div>
+          <code class="qr-url" data-site-url><%= siteQr.url %></code>
+        </article>
+
+        <section class="qr-facility-panel" aria-labelledby="qr-facilities-title">
+          <div class="qr-facility-head">
+            <span class="eyebrow eyebrow--soft">Daftar fasilitas</span>
+            <h2 id="qr-facilities-title">Fasilitas yang dapat dipilih warga</h2>
+            <p>Warga memilih salah satu fasilitas berikut langsung di formulir laporan. Daftar ini tidak memerlukan QR terpisah.</p>
+          </div>
+
+          <% if (facilities.length === 0) { %>
+            <div class="empty-state">
+              <span class="empty-icon"><%- icon('layers', 'icon') %></span>
+              <h3>Belum ada fasilitas terdaftar</h3>
+              <p>Tambahkan fasilitas pada tabel <code>FASILITAS_UMUM</code> agar dapat dipilih warga di formulir laporan.</p>
+            </div>
+          <% } else { %>
+            <div class="gate-facilities">
+              <% facilities.forEach(function (f) { %>
+                <div class="gate-facility qr-facility-item">
+                  <span class="gate-facility-icon"><%- icon('map-pin', 'icon') %></span>
+                  <span class="gate-facility-copy">
+                    <small><%= f.Kategori_Fasilitas %></small>
+                    <strong><%= f.Nama_Fasilitas %></strong>
+                    <span><%= f.Lokasi_Deskripsi %></span>
+                  </span>
+                  <span class="code-chip qr-facility-code"><%= f.Kode_QR %></span>
+                </div>
+              <% }); %>
+            </div>
+          <% } %>
+        </section>
+      </div>
+
+      <footer class="dash-footer">
+        <span>LaporFasum &middot; Panel Petugas</span>
+        <span>1 QR akses website &middot; <%= facilities.length %> fasilitas terdaftar</span>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/scripts') %>
+<script src="/js/petugas.js" defer></script>
+</body>
+</html>

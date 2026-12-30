@@ -1,0 +1,215 @@
+<%- include('../partials/head', { title, description, bodyClass }) %>
+<%- include('../partials/public-header') %>
+
+<main id="main">
+  <!-- HALAMAN UTAMA WARGA: HISTORY-FIRST -->
+  <section class="app-top">
+    <div class="container">
+      <div class="facility-banner">
+        <div class="facility-banner-copy">
+          <div class="banner-chips">
+            <span class="locked-chip"><%- icon('clipboard', 'icon icon-xs') %> Halaman Utama Warga</span>
+            <span class="banner-category"><%- icon('layers', 'icon icon-xs') %> <%= facilities.length %> fasilitas terdaftar</span>
+          </div>
+          <h1>Halo, <%= currentWarga.nama %>!</h1>
+          <p class="banner-location"><%- icon('info', 'icon icon-sm') %> Pantau laporan aktif dan riwayat fasilitas publik di <%= geofence.kecamatanName %>. Dukung laporan yang ada, atau buat laporan baru dengan menulis nama fasilitas di formulir.</p>
+
+          <div class="banner-actions">
+            <a class="btn btn-accent btn-lg" href="/laporan/baru"><%- icon('plus', 'icon icon-sm') %> Buat Laporan Baru</a>
+            <% if (activeReports.length > 0) { %>
+              <a class="btn btn-on-dark btn-lg" href="#laporan-aktif"><%- icon('arrow-up', 'icon icon-sm') %> Dukung Laporan Aktif</a>
+            <% } else { %>
+              <a class="btn btn-on-dark btn-lg" href="/laporan/saya"><%- icon('clipboard', 'icon icon-sm') %> Laporan Saya</a>
+            <% } %>
+          </div>
+        </div>
+
+        <div class="banner-map-card">
+          <div class="map-card-head">
+            <div>
+              <strong>Peta Mini GPS</strong>
+              <small>Radius layanan <%= formatNumber(geofence.radiusMeters) %> m dari pusat kecamatan</small>
+            </div>
+            <span class="map-live-dot" aria-hidden="true"></span>
+          </div>
+          <div class="mini-map mini-map--banner" data-mini-map
+               data-center-lat="<%= geofence.centerLat %>"
+               data-center-lng="<%= geofence.centerLng %>"
+               data-radius="<%= geofence.radiusMeters %>"
+               data-label="<%= geofence.kecamatanName %>"></div>
+          <div class="map-card-foot">
+            <span class="geo-inline-status" data-geo-inline-status>Pusat layanan: <%= geofence.kecamatanName %></span>
+            <button class="btn btn-ghost btn-sm" type="button" data-geo-check><%- icon('navigation', 'icon icon-sm') %> Cek posisi saya</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container app-content">
+    <!-- FILTER FASILITAS (hanya untuk menampilkan riwayat) -->
+    <% if (facilities.length > 0) { %>
+      <nav class="facility-filter" aria-label="Filter laporan berdasarkan fasilitas">
+        <span class="facility-filter-label"><%- icon('layers', 'icon icon-xs') %> Tampilkan:</span>
+        <a class="chip <%= !selectedFacility ? 'is-active' : '' %>" href="/app">Semua Fasilitas</a>
+        <% facilities.forEach(function (f) { %>
+          <a class="chip <%= selectedFacility && selectedFacility.ID_Fasilitas === f.ID_Fasilitas ? 'is-active' : '' %>" href="/app?fasilitas=<%= f.ID_Fasilitas %>"><%= f.Nama_Fasilitas %></a>
+        <% }); %>
+      </nav>
+    <% } %>
+
+    <% if (selectedFacility) { %>
+      <div class="branch-note selected-facility-note">
+        <span class="branch-note-icon"><%- icon('map-pin', 'icon icon-sm') %></span>
+        <p>Menampilkan riwayat fasilitas <strong><%= selectedFacility.Nama_Fasilitas %></strong> (<%= selectedFacility.Kategori_Fasilitas %>) &middot; <%= selectedFacility.Lokasi_Deskripsi %>. <a href="/app">Lihat semua fasilitas</a></p>
+      </div>
+    <% } %>
+
+    <!-- LAPORAN AKTIF -->
+    <section class="app-section" id="laporan-aktif" aria-labelledby="active-title">
+      <div class="section-head section-head--row">
+        <div>
+          <span class="eyebrow eyebrow--soft">Riwayat terkini</span>
+          <h2 id="active-title">Laporan Aktif <span class="count-badge"><%= activeReports.length %></span></h2>
+        </div>
+        <a class="btn btn-primary btn-desktop-only" href="/laporan/baru"><%- icon('plus', 'icon icon-sm') %> Buat Laporan Baru</a>
+      </div>
+
+      <% if (activeReports.length > 0) { %>
+        <div class="branch-note">
+          <span class="branch-note-icon"><%- icon('info', 'icon icon-sm') %></span>
+          <p><strong>Sudah ada laporan untuk kerusakan yang sama?</strong> Berikan <strong>Upvote</strong> agar laporan naik prioritas di antrean petugas. Jika kerusakannya berbeda, gunakan tombol <strong>+ Buat Laporan Baru</strong> lalu tulis nama fasilitasnya di formulir.</p>
+        </div>
+
+        <div class="report-grid">
+          <% activeReports.forEach(function (r) { %>
+            <article class="report-card <%= newReportId === r.ID_Laporan ? 'is-new' : '' %>" id="laporan-<%= r.ID_Laporan %>" data-report-card="<%= r.ID_Laporan %>">
+              <div class="report-card-media">
+                <a href="<%= uploadUrl(r.Foto_Before) %>" target="_blank" rel="noopener" aria-label="Lihat foto kerusakan laporan <%= r.ID_Laporan %>">
+                  <img src="<%= uploadUrl(r.Foto_Before) %>" alt="Foto kerusakan: <%= excerpt(r.Deskripsi_Kerusakan, 80) %>" loading="lazy">
+                </a>
+                <span class="status-pill status-<%= r.Status_Laporan.toLowerCase() %>"><span class="status-dot"></span><%= r.Status_Laporan %></span>
+                <% if (newReportId === r.ID_Laporan) { %>
+                  <span class="new-ribbon"><%- icon('check', 'icon icon-xs') %> Baru saja dikirim</span>
+                <% } %>
+              </div>
+              <div class="report-card-body">
+                <div class="report-meta-top">
+                  <span class="report-id"><%= r.ID_Laporan %></span>
+                  <span class="report-date"><%- icon('clock', 'icon icon-xs') %> <%= formatDateTime(r.Tanggal_Lapor) %></span>
+                </div>
+                <div class="report-facility">
+                  <span class="category-tag category-tag--sm"><%- icon('layers', 'icon icon-xs') %> <%= r.Kategori_Fasilitas %></span>
+                  <strong><%= r.Nama_Fasilitas %></strong>
+                </div>
+                <p class="report-facility-loc"><%- icon('map-pin', 'icon icon-xs') %> <%= r.Lokasi_Deskripsi %></p>
+                <p class="report-desc"><%= r.Deskripsi_Kerusakan %></p>
+                <div class="report-reporter">
+                  <span class="avatar avatar--xs" aria-hidden="true"><%= initial(r.Nama_Lengkap) %></span>
+                  <span><%= r.Nama_Lengkap %></span>
+                  <% if (r.is_mine) { %><span class="mine-chip">Laporan Anda</span><% } %>
+                </div>
+                <div class="report-card-foot">
+                  <button class="upvote-btn <%= r.sudah_upvote ? 'is-voted' : '' %>" type="button"
+                          data-upvote-btn data-laporan-id="<%= r.ID_Laporan %>"
+                          aria-label="Dukung laporan <%= r.ID_Laporan %>"
+                          <%= r.sudah_upvote ? 'disabled' : '' %>>
+                    <span class="upvote-icon"><%- icon('arrow-up', 'icon icon-sm') %></span>
+                    <span class="upvote-label" data-upvote-label><%= r.sudah_upvote ? 'Sudah Didukung' : 'Upvote' %></span>
+                    <span class="upvote-count" data-upvote-count="<%= r.ID_Laporan %>"><%= Number(r.Jumlah_Upvote) %></span>
+                  </button>
+                  <% if (r.sudah_upvote) { %>
+                    <span class="upvote-hint upvote-hint--voted" data-upvote-hint>Anda sudah mendukung laporan ini</span>
+                  <% } else { %>
+                    <span class="upvote-hint" data-upvote-hint>Dukung agar lebih diprioritaskan</span>
+                  <% } %>
+                </div>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <span class="empty-icon"><%- icon('inbox', 'icon') %></span>
+          <h3><%= selectedFacility ? 'Belum ada laporan aktif di fasilitas ini' : 'Belum ada laporan aktif' %></h3>
+          <p>Menemukan kerusakan? Jadilah yang pertama melapor. Tulis nama fasilitas di formulir laporan, lalu petugas kecamatan akan meninjau laporan Anda berdasarkan dukungan warga.</p>
+          <a class="btn btn-accent btn-lg" href="/laporan/baru"><%- icon('plus', 'icon icon-sm') %> Buat Laporan Baru</a>
+        </div>
+      <% } %>
+    </section>
+
+    <!-- RIWAYAT SELESAI / DITOLAK -->
+    <% if (resolvedReports.length > 0) { %>
+      <section class="app-section" aria-labelledby="history-title">
+        <div class="section-head">
+          <span class="eyebrow eyebrow--soft">Arsip laporan</span>
+          <h2 id="history-title">Riwayat Selesai &amp; Ditolak <span class="count-badge count-badge--muted"><%= resolvedReports.length %></span></h2>
+        </div>
+        <div class="history-list">
+          <% resolvedReports.forEach(function (r) { %>
+            <article class="history-row" id="laporan-<%= r.ID_Laporan %>">
+              <a class="history-thumb" href="<%= uploadUrl(r.Foto_Before) %>" target="_blank" rel="noopener" aria-label="Lihat foto laporan <%= r.ID_Laporan %>">
+                <img src="<%= uploadUrl(r.Foto_Before) %>" alt="Foto kerusakan laporan <%= r.ID_Laporan %>" loading="lazy">
+              </a>
+              <div class="history-main">
+                <div class="history-meta">
+                  <span class="report-id"><%= r.ID_Laporan %></span>
+                  <span class="status-pill status-<%= r.Status_Laporan.toLowerCase() %>"><span class="status-dot"></span><%= r.Status_Laporan %></span>
+                </div>
+                <p class="history-facility"><%- icon('layers', 'icon icon-xs') %> <%= r.Kategori_Fasilitas %> &middot; <%= r.Nama_Fasilitas %></p>
+                <p><%= r.Deskripsi_Kerusakan %></p>
+                <small><%- icon('calendar', 'icon icon-xs') %> <%= formatDateTime(r.Tanggal_Lapor) %> &middot; <%= Number(r.Jumlah_Upvote) %> dukungan &middot; <%= r.Lokasi_Deskripsi %></small>
+              </div>
+              <div class="history-action">
+                <% if (r.Status_Laporan === 'Selesai') { %>
+                  <a class="btn btn-outline btn-sm" href="/galeri#laporan-<%= r.ID_Laporan %>">Lihat Hasil <%- icon('arrow-right', 'icon icon-xs') %></a>
+                <% } else { %>
+                  <span class="muted-note">Tidak diproses</span>
+                <% } %>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      </section>
+    <% } %>
+
+    <!-- DAFTAR FASILITAS TERDAFTAR -->
+    <section class="app-section" id="fasilitas-lain" aria-labelledby="facilities-title">
+      <div class="switch-card">
+        <div class="switch-copy">
+          <span class="eyebrow eyebrow--soft">Fasilitas publik terdaftar</span>
+          <h2 id="facilities-title">Pilih fasilitas untuk melihat riwayatnya</h2>
+          <p>Klik nama fasilitas untuk memfilter riwayat laporan di halaman ini, atau langsung buat laporan baru dan tulis nama fasilitasnya di formulir.</p>
+        </div>
+        <% if (facilities.length > 0) { %>
+          <div class="gate-facilities">
+            <% facilities.forEach(function (f) { %>
+              <a class="gate-facility" href="/app?fasilitas=<%= f.ID_Fasilitas %>">
+                <span class="gate-facility-icon"><%- icon('map-pin', 'icon') %></span>
+                <span class="gate-facility-copy">
+                  <small><%= f.Kategori_Fasilitas %></small>
+                  <strong><%= f.Nama_Fasilitas %></strong>
+                  <span><%= f.Lokasi_Deskripsi %></span>
+                </span>
+                <span class="gate-facility-arrow"><%- icon('arrow-right', 'icon icon-sm') %></span>
+              </a>
+            <% }); %>
+          </div>
+        <% } else { %>
+          <p class="muted-note">Belum ada fasilitas terdaftar. Admin kecamatan dapat menambahkan data fasilitas pada tabel FASILITAS_UMUM.</p>
+        <% } %>
+      </div>
+    </section>
+  </div>
+
+  <!-- CTA MELEKAT DI MOBILE -->
+  <div class="mobile-cta">
+    <a class="btn btn-accent btn-block btn-lg" href="/laporan/baru"><%- icon('plus', 'icon icon-sm') %> Buat Laporan Baru</a>
+  </div>
+</main>
+
+<%- include('../partials/site-footer') %>
+<%- include('../partials/scripts') %>
+<script src="/js/app.js" defer></script>
+</body>
+</html>
