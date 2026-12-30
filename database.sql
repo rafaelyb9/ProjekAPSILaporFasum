@@ -142,7 +142,7 @@ CREATE TABLE PENANGANAN (
 
 -- Password: Admin123! (Bcrypt cost 10)
 INSERT INTO PETUGAS (ID_Petugas, Nama_Petugas, Email, Password_Hash, Role) VALUES
-  ('PTG-ADM-001', 'Rina Kartika', 'admin@laporfasum.id',
+  ('PTG-ADM-001', 'Raphael', 'admin@laporfasum.id',
    '$2b$10$VH7Lz07qTpP9JMANXYJGLO42RD4yI.8hRGHhDlHYSc.W1B/Y8kc2i', 'Admin_Kecamatan');
 
 -- Password: Warga123! (Bcrypt cost 10)

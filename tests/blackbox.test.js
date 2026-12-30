@@ -996,7 +996,7 @@ test('Skenario 4 — Petugas: Pending → Diproses → Selesai (PENANGANAN, emai
   assert.ok(res.text.includes(beforePhotoPath));
   assert.ok(res.text.includes(afterPhotoPath));
   assert.ok(res.text.includes(catatan));
-  assert.ok(res.text.includes('Rina Kartika'));
+  assert.ok(res.text.includes('Raphael'));
   assert.ok(!res.text.includes(laporanId2), 'Laporan yang masih Pending belum tampil di galeri');
   assert.ok(!res.text.includes(laporanId4), 'Laporan fasilitas baru yang masih Pending belum tampil di galeri');
 
